@@ -4,12 +4,14 @@ const dotenv = require("dotenv");
 const connectDB = require("./config/db");
 
 dotenv.config();
-
+const authRoutes = require("./routes/authRoutes");
 const app = express();
 
 app.use(cors({
   origin: process.env.CLIENT_URL
 }));
+
+app.use("/api/auth", authRoutes);
 
 app.use(express.json());
 
