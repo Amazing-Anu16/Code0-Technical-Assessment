@@ -1,12 +1,4 @@
-# Code0 Technical Assessment
-
-This repository contains three assessment tasks:
-
-- **Task 1 — MERN Development (`Task-1-MERN-Development/`)**: **DevTrack**, a full-stack developer productivity and placement-prep tracking platform built with MongoDB, Express.js, React.js, and Node.js.
-- **Task 2 — Code0 Testing (`Task-2-Code0-Testing/`)**: Functional testing of the Code0 VS Code extension using an existing public GitHub repository.
-- **Task 3 — Product Management (`Task-3-Product-Management/`)**: Product exploration, improvement opportunities, feature proposals, and PRD for Code0.
-
----
+# DevTrack
 
 ## DevTrack — Architecture & Overview
 
