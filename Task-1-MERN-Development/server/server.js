@@ -9,6 +9,9 @@ dotenv.config();
 const authRoutes = require("./routes/authRoutes");
 const taskRoutes = require("./routes/taskRoutes");
 const dashboardRoutes = require("./routes/dashboardRoutes");
+const dsaRoutes = require("./routes/dsaRoutes");
+const projectRoutes = require("./routes/projectRoutes");
+const analyticsRoutes = require("./routes/analyticsRoutes");
 
 const app = express();
 
@@ -55,6 +58,9 @@ app.get("/api/health", (req, res) => {
 app.use("/api/auth", authRoutes);
 app.use("/api/tasks", taskRoutes);
 app.use("/api/dashboard", dashboardRoutes);
+app.use("/api/dsa", dsaRoutes);
+app.use("/api/projects", projectRoutes);
+app.use("/api/analytics", analyticsRoutes);
 
 // 404 & Centralized Error Handling
 app.use(notFound);

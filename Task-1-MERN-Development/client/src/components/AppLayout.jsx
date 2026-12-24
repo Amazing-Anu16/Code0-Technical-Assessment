@@ -21,17 +21,17 @@ import BrandLogo from './BrandLogo';
 const NAV_ITEMS = [
   { label: 'Dashboard', to: '/dashboard', icon: LayoutDashboard },
   { label: 'Tasks', to: '/tasks', icon: CheckSquare },
-  { label: 'DSA Tracker', to: '/dsa', icon: Code2, badge: 'P2' },
-  { label: 'Projects', to: '/projects', icon: FolderKanban, badge: 'P2' },
-  { label: 'Analytics', to: '/analytics', icon: BarChart3, badge: 'P2' },
+  { label: 'DSA Tracker', to: '/dsa', icon: Code2 },
+  { label: 'Projects', to: '/projects', icon: FolderKanban },
+  { label: 'Analytics', to: '/analytics', icon: BarChart3 },
 ];
 
 const ROUTE_META = {
-  '/dashboard': { title: 'Dashboard', subtitle: 'Your daily placement prep overview' },
+  '/dashboard': { title: 'Dashboard', subtitle: 'Your live placement prep overview' },
   '/tasks': { title: 'Tasks', subtitle: 'Organize priorities across Kanban & List views' },
-  '/dsa': { title: 'DSA Tracker', subtitle: 'Coming in Phase 2' },
-  '/projects': { title: 'Projects', subtitle: 'Coming in Phase 2' },
-  '/analytics': { title: 'Analytics', subtitle: 'Coming in Phase 2' },
+  '/dsa': { title: 'DSA Tracker', subtitle: 'SDE sheet progress by topic & difficulty' },
+  '/projects': { title: 'Projects', subtitle: 'Track personal & academic builds' },
+  '/analytics': { title: 'Analytics', subtitle: 'Streaks, consistency & skill mastery' },
 };
 
 export default function AppLayout() {

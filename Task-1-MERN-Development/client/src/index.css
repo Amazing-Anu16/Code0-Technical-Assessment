@@ -2061,3 +2061,566 @@ p {
     display: none;
   }
 }
+
+/* =========================================
+   Phase 2: DSA Tracker (SDE Sheet Style)
+========================================= */
+.dsa-overview-card {
+  padding: 20px 22px;
+  margin-bottom: 18px;
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 24px;
+  align-items: center;
+}
+
+.dsa-overall-block {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dsa-overall-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.dsa-overall-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.dsa-overall-count {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--text-primary);
+}
+
+.dsa-overall-count span {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.dsa-diff-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.dsa-diff-card {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--bg-hover);
+  border: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.dsa-diff-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.dsa-diff-easy {
+  color: var(--success);
+}
+
+.dsa-diff-medium {
+  color: var(--warning);
+}
+
+.dsa-diff-hard {
+  color: var(--danger);
+}
+
+.dsa-diff-fill--easy {
+  background: linear-gradient(90deg, #059669, #10b981);
+}
+
+.dsa-diff-fill--medium {
+  background: linear-gradient(90deg, #d97706, #f59e0b);
+}
+
+.dsa-diff-fill--hard {
+  background: linear-gradient(90deg, #dc2626, #ef4444);
+}
+
+.dsa-diff-count {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.dsa-diff-count span {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.topic-accordion-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.topic-accordion {
+  overflow: hidden;
+}
+
+.topic-accordion-trigger {
+  width: 100%;
+  border: none;
+  background: var(--bg-surface);
+  padding: 15px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  cursor: pointer;
+  text-align: left;
+  transition: background-color 0.14s ease;
+}
+
+.topic-accordion-trigger:hover {
+  background: var(--bg-hover);
+}
+
+.topic-accordion-left {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.topic-accordion-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.topic-accordion-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 180px;
+  justify-content: flex-end;
+}
+
+.topic-progress-wrap {
+  width: 120px;
+}
+
+.topic-accordion-body {
+  border-top: 1px solid var(--border-color);
+}
+
+.badge-easy {
+  background: var(--success-soft);
+  color: #047857;
+  border-color: var(--success-border);
+}
+
+.badge-med {
+  background: var(--warning-soft);
+  color: #b45309;
+  border-color: var(--warning-border);
+}
+
+.badge-hard {
+  background: var(--danger-soft);
+  color: #b91c1c;
+  border-color: var(--danger-border);
+}
+
+.badge-sheet {
+  background: var(--primary-soft);
+  color: var(--primary);
+  border-color: var(--primary-border);
+}
+
+.badge-revisit {
+  background: #fdf4ff;
+  color: #a21caf;
+  border-color: #f0abfc;
+}
+
+.badge-attempted {
+  background: var(--warning-soft);
+  color: #b45309;
+  border-color: var(--warning-border);
+}
+
+.dsa-problem-title-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.dsa-ext-link {
+  color: var(--primary);
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border-radius: 5px;
+}
+
+.dsa-ext-link:hover {
+  background: var(--primary-soft);
+}
+
+.dsa-note-preview {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 3px;
+  max-width: 340px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* =========================================
+   Phase 2: Project Tracker Workspace
+========================================= */
+.status-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.status-tab {
+  height: 34px;
+  padding: 0 13px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-color);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.14s ease;
+}
+
+.status-tab:hover {
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+.status-tab.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+
+.projects-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+  gap: 18px;
+}
+
+.project-card {
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.project-card:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-sm);
+  transform: translateY(-1px);
+}
+
+.project-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.project-badges {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.project-card h3 {
+  font-size: 16.5px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  margin-bottom: 5px;
+}
+
+.project-desc {
+  font-size: 13px;
+  color: var(--text-muted);
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.project-progress-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.project-progress-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.tech-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tech-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 7px;
+  background: var(--bg-muted);
+  color: var(--text-secondary);
+  font-size: 11.5px;
+  font-weight: 600;
+  border: 1px solid var(--border-color);
+}
+
+.tech-chip button {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 0;
+  display: inline-flex;
+  line-height: 1;
+}
+
+.tech-chip button:hover {
+  color: var(--danger);
+}
+
+.project-card-footer {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid #f1f5f9;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.project-links {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.project-link-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  padding: 5px 9px;
+  border-radius: 7px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-hover);
+  transition: all 0.14s ease;
+}
+
+.project-link-pill:hover {
+  color: var(--primary);
+  border-color: var(--primary-border);
+  background: var(--primary-soft);
+}
+
+.progress-slider {
+  width: 100%;
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+
+.badge-proj-planning {
+  background: var(--bg-muted);
+  color: var(--text-secondary);
+  border-color: var(--border-color);
+}
+
+.badge-proj-progress {
+  background: var(--primary-soft);
+  color: var(--primary);
+  border-color: var(--primary-border);
+}
+
+.badge-proj-hold {
+  background: var(--warning-soft);
+  color: #b45309;
+  border-color: var(--warning-border);
+}
+
+.badge-proj-completed {
+  background: var(--success-soft);
+  color: var(--success);
+  border-color: var(--success-border);
+}
+
+/* =========================================
+   Phase 2: Analytics & Heatmap
+========================================= */
+.analytics-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px;
+  margin-bottom: 18px;
+}
+
+.analytics-span-2 {
+  grid-column: span 2;
+}
+
+.chart-box {
+  width: 100%;
+  height: 280px;
+}
+
+.mini-chart-box {
+  width: 100%;
+  height: 155px;
+}
+
+.heatmap-wrap {
+  overflow-x: auto;
+  padding-bottom: 6px;
+}
+
+.heatmap-grid {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(7, 14px);
+  gap: 4px;
+  width: max-content;
+}
+
+.heatmap-cell {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  background: #e2e8f0;
+  transition: transform 0.12s ease;
+}
+
+.heatmap-cell:hover {
+  transform: scale(1.2);
+  outline: 1.5px solid var(--primary);
+}
+
+.heatmap-lvl-1 {
+  background: #c7d2fe;
+}
+
+.heatmap-lvl-2 {
+  background: #818cf8;
+}
+
+.heatmap-lvl-3 {
+  background: #4f46e5;
+}
+
+.heatmap-lvl-4 {
+  background: #312e81;
+}
+
+.heatmap-legend {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+  margin-top: 12px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.donut-legend {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+
+.donut-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.donut-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.streak-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: var(--radius-full);
+  background: #fff7ed;
+  border: 1px solid #fed7aa;
+  color: #c2410c;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+@media (max-width: 1024px) {
+  .dsa-overview-card,
+  .analytics-grid {
+    grid-template-columns: 1fr;
+  }
+  .analytics-span-2 {
+    grid-column: span 1;
+  }
+}
+
+@media (max-width: 680px) {
+  .dsa-diff-grid {
+    grid-template-columns: 1fr;
+  }
+  .topic-progress-wrap {
+    display: none;
+  }
+  .projects-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -4,12 +4,14 @@ import {
   AlertCircle,
   AlertTriangle,
   ArrowRight,
+  BarChart3,
   Calendar,
   Check,
   CheckCircle2,
   Clock,
   Code2,
   Edit3,
+  Flame,
   FolderKanban,
   Loader2,
   Plus,
@@ -17,6 +19,7 @@ import {
   Target,
   TrendingUp,
 } from 'lucide-react';
+import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis } from 'recharts';
 import api, { getErrorMessage } from '../api/axios';
 import { useAuth } from '../context/AuthContext';
 import {
@@ -56,11 +59,8 @@ export default function DashboardPage() {
     setTimeout(() => setToast(null), 2800);
   }, []);
 
-  const fetchSummary = useCallback(async () => {
-    try {
-      const { data } = await api.get('/dashboard/summary', {
-        params: { date: getTodayDateKey() },
-      });
+  const applySummary = useCallback(
+    (data) => {
       setError('');
       setSummary(data);
       if (data?.dailyGoal) {
@@ -71,12 +71,22 @@ export default function DashboardPage() {
           weeklyGoalTarget: data.goals?.weeklyGoalTarget ?? 15,
         });
       }
+    },
+    [setDailyGoalSnapshot],
+  );
+
+  const fetchSummary = useCallback(async () => {
+    try {
+      const { data } = await api.get('/dashboard/summary', {
+        params: { date: getTodayDateKey() },
+      });
+      applySummary(data);
     } catch (err) {
       setError(getErrorMessage(err, 'Unable to load dashboard summary.'));
     } finally {
       setLoading(false);
     }
-  }, [setDailyGoalSnapshot]);
+  }, [applySummary]);
 
   useEffect(() => {
     let active = true;
@@ -86,16 +96,7 @@ export default function DashboardPage() {
       })
       .then(({ data }) => {
         if (!active) return;
-        setError('');
-        setSummary(data);
-        if (data?.dailyGoal) {
-          setDailyGoalSnapshot(data.dailyGoal);
-          setGoalForm({
-            targetProblems: data.dailyGoal.targetProblems,
-            targetTasks: data.dailyGoal.targetTasks,
-            weeklyGoalTarget: data.goals?.weeklyGoalTarget ?? 15,
-          });
-        }
+        applySummary(data);
       })
       .catch((err) => {
         if (!active) return;
@@ -107,7 +108,7 @@ export default function DashboardPage() {
     return () => {
       active = false;
     };
-  }, [setDailyGoalSnapshot]);
+  }, [applySummary]);
 
   const handleUpdateGoal = async (payload, successMsg = 'Daily goal updated') => {
     setSavingGoal(true);
@@ -131,7 +132,6 @@ export default function DashboardPage() {
                 },
                 dsa: {
                   ...prev.dsa,
-                  solvedToday: data.dailyGoal.completedProblems,
                   targetDaily: data.dailyGoal.targetProblems,
                 },
               }
@@ -253,6 +253,8 @@ export default function DashboardPage() {
     upcoming: [],
     recent: [],
   };
+  const streak = summary?.streak || { current: 0, longest: 0, activeDays: 0 };
+  const weeklyActivity = summary?.weeklyActivity || [];
 
   const problemPct =
     dailyGoal.targetProblems > 0
@@ -267,8 +269,16 @@ export default function DashboardPage() {
     <div>
       <section className="page-hero">
         <div>
-          <h2>Good to see you, {firstName}</h2>
-          <p>{formatGreetingDate()} · Stay consistent and knock out your priority goals.</p>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+            <h2>Good to see you, {firstName}</h2>
+            {streak.current > 0 && (
+              <span className="streak-chip tabular">
+                <Flame size={13} />
+                {streak.current}-day streak
+              </span>
+            )}
+          </div>
+          <p>{formatGreetingDate()} · Live snapshot of your DSA, projects, and tasks.</p>
         </div>
         <div className="page-hero-actions">
           <button type="button" className="btn btn-secondary" onClick={fetchSummary}>
@@ -293,7 +303,7 @@ export default function DashboardPage() {
         </div>
       )}
 
-      {/* KPI Summary Cards */}
+      {/* Live KPI Summary Cards */}
       <section className="kpi-grid" aria-label="Key metrics">
         <div className="card kpi-card">
           <div className="kpi-top">
@@ -304,14 +314,14 @@ export default function DashboardPage() {
           </div>
           <div className="kpi-value-row">
             <span className="kpi-value tabular">{summary?.dsa?.totalSolved ?? 0}</span>
-            <span className="badge badge-neutral">Phase 2</span>
+            <span style={{ color: 'var(--text-muted)', fontSize: 13.5, fontWeight: 600 }}>
+              / {summary?.dsa?.totalTracked ?? 0} tracked
+            </span>
           </div>
           <div className="kpi-sub">
-            <span className="tabular">
-              {dailyGoal.completedProblems}/{dailyGoal.targetProblems} logged today
-            </span>
+            <span className="tabular">{summary?.dsa?.solvedToday ?? 0} solved today</span>
             <Link to="/dsa" style={{ color: 'var(--primary)', fontWeight: 600 }}>
-              Preview
+              Open Sheet
             </Link>
           </div>
         </div>
@@ -325,12 +335,14 @@ export default function DashboardPage() {
           </div>
           <div className="kpi-value-row">
             <span className="kpi-value tabular">{summary?.projects?.activeCount ?? 0}</span>
-            <span className="badge badge-neutral">Phase 2</span>
+            <span style={{ color: 'var(--text-muted)', fontSize: 13.5, fontWeight: 600 }}>
+              / {summary?.projects?.totalCount ?? 0} total
+            </span>
           </div>
           <div className="kpi-sub">
-            <span>{summary?.projects?.totalCount ?? 0} total tracked</span>
+            <span className="tabular">{summary?.projects?.completedCount ?? 0} completed</span>
             <Link to="/projects" style={{ color: 'var(--primary)', fontWeight: 600 }}>
-              Preview
+              View all
             </Link>
           </div>
         </div>
@@ -544,7 +556,7 @@ export default function DashboardPage() {
                   />
                 </div>
                 <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>
-                  Automatically synced when you mark tasks complete.
+                  Auto-synced from your Task Board &amp; DSA Sheet completions.
                 </span>
               </div>
             </div>
@@ -629,81 +641,138 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        {/* Right Column: Recent Tasks */}
-        <div className="card">
-          <div className="card-header">
-            <div>
-              <h3>Recent Tasks</h3>
-              <p>{taskStats.total} total tasks in your workspace</p>
+        {/* Right Column: Weekly Activity Mini Chart + Recent Tasks */}
+        <div className="dashboard-stack">
+          <div className="card">
+            <div className="card-header">
+              <div>
+                <h3>Weekly Activity</h3>
+                <p>
+                  Longest streak: <strong className="tabular">{streak.longest}d</strong> · Last 7
+                  days
+                </p>
+              </div>
+              <Link to="/analytics" className="btn btn-ghost btn-sm">
+                <BarChart3 size={14} />
+                Full analytics
+              </Link>
             </div>
-            <Link to="/tasks" className="btn btn-ghost btn-sm">
-              Open board <ArrowRight size={14} />
-            </Link>
+            <div className="card-body">
+              <div className="mini-chart-box">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={weeklyActivity} margin={{ top: 4, right: 6, left: 6, bottom: 0 }}>
+                    <XAxis
+                      dataKey="label"
+                      tick={{ fill: '#64748b', fontSize: 11.5 }}
+                      axisLine={false}
+                      tickLine={false}
+                    />
+                    <Tooltip
+                      contentStyle={{
+                        borderRadius: 9,
+                        border: '1px solid #e2e8f0',
+                        fontSize: 12,
+                      }}
+                    />
+                    <Bar
+                      dataKey="dsa"
+                      name="DSA Solved"
+                      stackId="a"
+                      fill="#4f46e5"
+                      radius={[0, 0, 4, 4]}
+                      maxBarSize={28}
+                    />
+                    <Bar
+                      dataKey="tasks"
+                      name="Tasks Done"
+                      stackId="a"
+                      fill="#10b981"
+                      radius={[4, 4, 0, 0]}
+                      maxBarSize={28}
+                    />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
           </div>
 
-          {taskStats.recent.length === 0 ? (
-            <div className="empty-state">
-              <div className="empty-state-icon">
-                <CheckCircle2 size={20} />
+          <div className="card">
+            <div className="card-header">
+              <div>
+                <h3>Recent Tasks</h3>
+                <p>{taskStats.total} total tasks in your workspace</p>
               </div>
-              <h4>Create your first task</h4>
-              <p>
-                Track study blocks, mock interviews, resume updates, or coding sprints with Kanban
-                and List views.
-              </p>
-              <button
-                type="button"
-                className="btn btn-primary btn-sm"
-                onClick={() => setTaskModalOpen(true)}
-              >
-                <Plus size={14} />
-                Create task
-              </button>
+              <Link to="/tasks" className="btn btn-ghost btn-sm">
+                Open board <ArrowRight size={14} />
+              </Link>
             </div>
-          ) : (
-            <div className="task-mini-list">
-              {taskStats.recent.map((task) => {
-                const done = task.status === 'completed';
-                const overdue = isTaskOverdue(task);
-                const isBusy = busyTaskId === task._id;
 
-                return (
-                  <div key={task._id} className="task-mini-item">
-                    <button
-                      type="button"
-                      className={`task-check-btn ${done ? 'task-check-btn--done' : ''}`}
-                      disabled={isBusy}
-                      onClick={() => handleToggleTaskStatus(task)}
-                      title={done ? 'Move back to To Do' : 'Mark completed'}
-                      aria-label={
-                        done ? `Reopen ${task.title}` : `Mark ${task.title} as completed`
-                      }
-                    >
-                      {isBusy ? <Loader2 size={12} className="spin" /> : <Check size={13} />}
-                    </button>
+            {taskStats.recent.length === 0 ? (
+              <div className="empty-state">
+                <div className="empty-state-icon">
+                  <CheckCircle2 size={20} />
+                </div>
+                <h4>Create your first task</h4>
+                <p>
+                  Track study blocks, mock interviews, resume updates, or coding sprints with Kanban
+                  and List views.
+                </p>
+                <button
+                  type="button"
+                  className="btn btn-primary btn-sm"
+                  onClick={() => setTaskModalOpen(true)}
+                >
+                  <Plus size={14} />
+                  Create task
+                </button>
+              </div>
+            ) : (
+              <div className="task-mini-list">
+                {taskStats.recent.map((task) => {
+                  const done = task.status === 'completed';
+                  const overdue = isTaskOverdue(task);
+                  const isBusy = busyTaskId === task._id;
 
-                    <div className="task-mini-main">
-                      <div className={`task-mini-title ${done ? 'task-mini-title--done' : ''}`}>
-                        {task.title}
-                      </div>
-                      <div className="task-mini-meta">
-                        <span className={`badge badge-${task.status}`}>
-                          {STATUS_LABELS[task.status]}
-                        </span>
-                        <span className={`badge badge-${task.priority}`}>{task.priority}</span>
-                        {task.deadline && (
-                          <span className={`deadline-chip ${overdue ? 'deadline-chip--overdue' : ''}`}>
-                            <Calendar size={12} />
-                            {formatShortDate(task.deadline)}
+                  return (
+                    <div key={task._id} className="task-mini-item">
+                      <button
+                        type="button"
+                        className={`task-check-btn ${done ? 'task-check-btn--done' : ''}`}
+                        disabled={isBusy}
+                        onClick={() => handleToggleTaskStatus(task)}
+                        title={done ? 'Move back to To Do' : 'Mark completed'}
+                        aria-label={
+                          done ? `Reopen ${task.title}` : `Mark ${task.title} as completed`
+                        }
+                      >
+                        {isBusy ? <Loader2 size={12} className="spin" /> : <Check size={13} />}
+                      </button>
+
+                      <div className="task-mini-main">
+                        <div className={`task-mini-title ${done ? 'task-mini-title--done' : ''}`}>
+                          {task.title}
+                        </div>
+                        <div className="task-mini-meta">
+                          <span className={`badge badge-${task.status}`}>
+                            {STATUS_LABELS[task.status]}
                           </span>
-                        )}
+                          <span className={`badge badge-${task.priority}`}>{task.priority}</span>
+                          {task.deadline && (
+                            <span
+                              className={`deadline-chip ${overdue ? 'deadline-chip--overdue' : ''}`}
+                            >
+                              <Calendar size={12} />
+                              {formatShortDate(task.deadline)}
+                            </span>
+                          )}
+                        </div>
                       </div>
                     </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
+                  );
+                })}
+              </div>
+            )}
+          </div>
         </div>
       </section>
 

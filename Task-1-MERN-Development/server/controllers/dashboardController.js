@@ -3,17 +3,19 @@ const DailyGoal = require("../models/DailyGoal");
 const User = require("../models/User");
 const { getValidDateKey } = require("../utils/date");
 const { syncTodayCompletedTasks } = require("../utils/dailyGoalSync");
+const { computeUserAnalytics } = require("../utils/analyticsService");
 
 // GET /api/dashboard/summary?date=YYYY-MM-DD
 exports.getDashboardSummary = async (req, res, next) => {
   try {
     const userId = req.user._id;
-    const { dailyGoal, completedToday, dateKey } = await syncTodayCompletedTasks(
-      req.user,
-      req.query.date
-    );
+    const dateKey = getValidDateKey(req.query.date);
 
-    const allTasks = await Task.find({ user: userId }).sort({ createdAt: -1 }).lean();
+    const [{ dailyGoal, completedToday }, analytics, allTasks] = await Promise.all([
+      syncTodayCompletedTasks(req.user, dateKey),
+      computeUserAnalytics(userId, dateKey),
+      Task.find({ user: userId }).sort({ createdAt: -1 }).lean()
+    ]);
 
     const now = new Date();
     const startOfToday = new Date(`${dateKey}T00:00:00.000`);
@@ -43,12 +45,15 @@ exports.getDashboardSummary = async (req, res, next) => {
       .slice(0, 6);
 
     const recent = allTasks.slice(0, 6);
-
     const pending = todo + inProgress;
     const total = allTasks.length;
 
+    const todayDsaCount =
+      analytics.weeklyProgress.last7Days[analytics.weeklyProgress.last7Days.length - 1]?.dsa || 0;
+    const effectiveCompletedProblems = Math.max(dailyGoal.completedProblems || 0, todayDsaCount);
+
     const targetTotal = (dailyGoal.targetProblems || 0) + (dailyGoal.targetTasks || 0);
-    const completedTotal = (dailyGoal.completedProblems || 0) + (dailyGoal.completedTasks || 0);
+    const completedTotal = effectiveCompletedProblems + (dailyGoal.completedTasks || 0);
     const overallProgressPercent =
       targetTotal > 0 ? Math.min(100, Math.round((completedTotal / targetTotal) * 100)) : 0;
 
@@ -64,6 +69,7 @@ exports.getDashboardSummary = async (req, res, next) => {
         completed,
         overdue,
         completedToday,
+        completionRate: analytics.tasks.completionRate,
         upcoming,
         recent
       },
@@ -71,7 +77,7 @@ exports.getDashboardSummary = async (req, res, next) => {
         id: dailyGoal._id,
         date: dailyGoal.date,
         targetProblems: dailyGoal.targetProblems,
-        completedProblems: dailyGoal.completedProblems,
+        completedProblems: effectiveCompletedProblems,
         targetTasks: dailyGoal.targetTasks,
         completedTasks: dailyGoal.completedTasks,
         overallProgressPercent
@@ -81,19 +87,27 @@ exports.getDashboardSummary = async (req, res, next) => {
         weeklyGoalTarget: req.user.weeklyGoalTarget,
         dailyTaskTarget: req.user.dailyTaskTarget
       },
-      // Placeholder-ready fields to be connected to DSA & Project collections in Phase 2
       dsa: {
-        totalSolved: 0,
-        solvedToday: dailyGoal.completedProblems,
+        totalTracked: analytics.dsa.total,
+        totalSolved: analytics.dsa.solved,
+        solvedToday: todayDsaCount,
         targetDaily: dailyGoal.targetProblems,
-        connected: false
+        completionRate: analytics.dsa.completionRate,
+        connected: true
       },
       projects: {
-        totalCount: 0,
-        activeCount: 0,
-        completedCount: 0,
-        connected: false
-      }
+        totalCount: analytics.projects.total,
+        activeCount: analytics.projects.active,
+        inProgressCount: analytics.projects.inProgress,
+        completedCount: analytics.projects.completed,
+        connected: true
+      },
+      streak: {
+        current: analytics.consistency.currentStreak,
+        longest: analytics.consistency.longestStreak,
+        activeDays: analytics.consistency.activeDays
+      },
+      weeklyActivity: analytics.weeklyProgress.last7Days
     });
   } catch (error) {
     return next(error);

@@ -6,7 +6,9 @@ import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import DashboardPage from './pages/DashboardPage';
 import TasksPage from './pages/TasksPage';
-import ComingSoonPage from './pages/ComingSoonPage';
+import DsaPage from './pages/DsaPage';
+import ProjectsPage from './pages/ProjectsPage';
+import AnalyticsPage from './pages/AnalyticsPage';
 
 function GuestRoute({ children }) {
   const { isAuthenticated, loading } = useAuth();
@@ -48,9 +50,9 @@ export default function App() {
           >
             <Route path="/dashboard" element={<DashboardPage />} />
             <Route path="/tasks" element={<TasksPage />} />
-            <Route path="/dsa" element={<ComingSoonPage moduleKey="dsa" />} />
-            <Route path="/projects" element={<ComingSoonPage moduleKey="projects" />} />
-            <Route path="/analytics" element={<ComingSoonPage moduleKey="analytics" />} />
+            <Route path="/dsa" element={<DsaPage />} />
+            <Route path="/projects" element={<ProjectsPage />} />
+            <Route path="/analytics" element={<AnalyticsPage />} />
           </Route>
 
           <Route path="/" element={<Navigate to="/dashboard" replace />} />
